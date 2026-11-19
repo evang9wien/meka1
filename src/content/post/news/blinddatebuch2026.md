@@ -3,7 +3,7 @@ title: 'Blind Date mit einem Buch'
 excerpt: UNSERE FUNDRAISING-AKTION IM FRÜHJAHR:<br/>Ab Mai laden wir Sie herzlich zu einer besonderen Aktion in unserer Gemeinde ein&#58; „Blind Date mit einem Buch"! Kaufen Sie ein Buch, verpacken Sie es und bringen Sie es in die Gemeinde. Dann wählen Sie selbst ein verpacktes Buch aus und unterstützen dabei unsere Gemeinde mit Ihrer Spende.
 category: news
 tags:
-  - news
+  - old
 image: https://res.cloudinary.com/dqjdjviob/image/upload/v1777408672/Bu%CC%88cherregal_xafqbz.png
 attribution: ''
 publishDate: 2026-04-28T20:00:00.000Z
