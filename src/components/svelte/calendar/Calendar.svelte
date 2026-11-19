@@ -31,6 +31,7 @@
   export let filter: string | undefined = undefined;
 
   let items: CalendarItem[] = [];
+  let loaded = false;
 
   onMount(async () => {
     dayjs.locale('de');
@@ -63,6 +64,10 @@
           items = items.filter((f) => f.summary.toLowerCase().includes(filter.toLowerCase()));
         }
         //console.log(items);
+        loaded = true;
+      })
+      .catch(() => {
+        loaded = true;
       });
   });
 </script>
@@ -71,7 +76,7 @@
   
   <Timeline order="vertical">
     {#each items as item}
-      <TimelineItem title={item.summary} date="">        
+      <TimelineItem title={item.summary} date="">
         
         {#snippet orientationSlot()}
           <span class="absolute bg-primary-200 dark:bg-primary-900 -start-10 flex h-6 w-6 items-center justify-center rounded-full ring-6 ring-[#f0f5fb] dark:ring-[#111d33]">
@@ -88,7 +93,7 @@
             {/if}
           
             </span>
-            {/snippet}        
+            {/snippet}
         <p class="mb-4 text-base font-normal text-[#2c4a7c] dark:text-[#bcd0ed]">
           {item.startDate}
         </p>
@@ -96,6 +101,10 @@
           {item.description ? item.description : ''}
         </p>
       </TimelineItem>
+    {:else}
+      {#if loaded}
+        <p class="text-base font-normal text-gray-500 dark:text-gray-400">Angebot momentan pausiert</p>
+      {/if}
     {/each}
   </Timeline>
 </div>
