@@ -81,6 +81,10 @@ export const headerData = {
           href: getPermalink('/angebote#neuindergemeinde'),
         },
         {
+          text: 'Gemeindefreizeit 2027',
+          href: getPermalink('/news/gemeindefreizeit2027'),
+        },
+        {
           text: 'Pfarrer2Go',
           href: getPermalink('/angebote#pfarrer2go'),
         },
