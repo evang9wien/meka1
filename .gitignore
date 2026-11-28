@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 .astro
 firebasescripts/serviceAccountKey.json
+.env.local
+
+# Lokale Bild-Uploads (werden nach Cloudinary hochgeladen, nicht in git)
+uploads/
