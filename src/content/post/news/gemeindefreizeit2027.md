@@ -6,7 +6,7 @@ excerpt: 'Ein Wochenende zum Nachdenken, Auftanken und Zusammensein – 18. bis 
 category: angebote
 tags:
   - news
-image: https://res.cloudinary.com/dqjdjviob/image/upload/v1795117250/Homepage/Angebote/Plakat_Gemeindefrezeit_ckppxv.png
+image: https://res.cloudinary.com/dqjdjviob/image/upload/v1795983652/Homepage/News/titelgemeinde_zl51sy.png
 publishDate: 2026-11-19T10:00:00.000Z
 author: andreas
 ---
@@ -45,6 +45,10 @@ Es geht dabei nicht nur ums Zuhören, sondern auch ums Nachdenken, Austauschen u
 Auch beim Abendmahl geht's ums Erinnern! Gemeinsam mit Pfarrer Stefan entdecken die Kinder am Samstag spielerisch, was Brot und Traubensaft mit Jesus und unserem Leben zu tun haben. Während der beiden Workshop-Einheiten gibt es ein eigenes Kinderprogramm.
 
 **Kinder und Jugendliche bis einschließlich 18 Jahre fahren kostenlos mit! Die Kosten übernimmt die Gemeinde.**
+
+<div class="relative mx-auto mb-6 sm:rounded-md" style="max-width:280px">
+<img src="https://res.cloudinary.com/dqjdjviob/image/upload/v1795983656/Homepage/News/Kinderfrei_ptqq1n.png" alt="Kinderprogramm bei der Gemeindefreizeit 2027">
+</div>
 
 ## Wo verbringen wir das Wochenende?
 

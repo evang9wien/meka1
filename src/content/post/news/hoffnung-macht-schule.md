@@ -1,6 +1,7 @@
 ---
 title: 'Hoffnung macht Schule'
-excerpt: 'Eine Schultasche voller Möglichkeiten: In diesem Advent unterstützen wir das Projekt meineSCHULTASCHE des Don Bosco Sozialwerks – für Kinder aus armutsbetroffenen Familien in Wien.'
+excerpt: 'Eine Schultasche voller Möglichkeiten: In diesem Advent unterstützen wir das Projekt meineSCHULTASCHE des Don Bosco Sozialwerks – für Kinder aus armutsbetroffenen Familien in Wien.<br/>
+  <a class="text-muted underline font-medium" href="/news/hoffnung-macht-schule">Mehr anzeigen</a>.'
 category: news
 tags:
   - news
