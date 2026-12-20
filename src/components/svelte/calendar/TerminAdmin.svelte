@@ -249,7 +249,7 @@
     const start = toGoogleDateTimeString(row.datum, row.uhrzeit);
     const durMin = row.typ === 'GD' ? 75 : 120;
     const end = dayjs.tz(`${row.datum} ${row.uhrzeit}`, 'Europe/Vienna').add(durMin, 'minute').format();
-    const summary = row.typ === 'GD' ? 'Sonntagsgottesdienst' : 'Comboprobe';
+    const summary = row.typ === 'GD' ? 'Gottesdienst' : 'Comboprobe';
     return {
       summary,
       description: buildGoogleDescription(row),
