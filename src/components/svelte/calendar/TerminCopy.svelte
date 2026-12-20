@@ -42,7 +42,7 @@
   let fromDate: string = new Date().toISOString().split('T')[0];
   let toDate: string = new Date(Date.now() + 32 * 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
   const calendarId = '095lkf9ujgaa4u1qmi4e2vf00k@group.calendar.google.com';
-  const apiKey = 'AIzaSyBU0NT8Jy8m_2UkJdThdIs1Ee0lL9ZzVus';
+  const apiKey = import.meta.env.PUBLIC_GOOGLE_API_KEY;
 
   let dbRealtime: any;
   let dbFireStore: any;

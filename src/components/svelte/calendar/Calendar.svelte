@@ -41,7 +41,9 @@
     // console.log(dayjs(1316116057189).fromNow());
     axios
       .get(
-        'https://www.googleapis.com/calendar/v3/calendars/095lkf9ujgaa4u1qmi4e2vf00k@group.calendar.google.com/events?key=AIzaSyBU0NT8Jy8m_2UkJdThdIs1Ee0lL9ZzVus&timeMin=' +
+        'https://www.googleapis.com/calendar/v3/calendars/095lkf9ujgaa4u1qmi4e2vf00k@group.calendar.google.com/events?key=' +
+          import.meta.env.PUBLIC_GOOGLE_API_KEY +
+          '&timeMin=' +
           new Date().toISOString()
       )
       .then((response) => {

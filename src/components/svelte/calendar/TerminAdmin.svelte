@@ -56,10 +56,9 @@
   // Konstanten
   // ---------------------------------------------------------------------------
   const calendarId = '095lkf9ujgaa4u1qmi4e2vf00k@group.calendar.google.com';
-  const GOOGLE_CLIENT_ID =
-    '110813316877-n4lna4ahat5ttf51mrvu22s8eb4dncdt.apps.googleusercontent.com';
+  const GOOGLE_CLIENT_ID = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID;
   const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
-  const GOOGLE_API_KEY = 'AIzaSyBU0NT8Jy8m_2UkJdThdIs1Ee0lL9ZzVus';
+  const GOOGLE_API_KEY = import.meta.env.PUBLIC_GOOGLE_API_KEY;
 
   // ---------------------------------------------------------------------------
   // State

@@ -21,6 +21,9 @@ jobs:
           cache: 'npm'
       
       - name: 🔨 Build Project
+        env:
+          PUBLIC_GOOGLE_API_KEY: ${{ secrets.PUBLIC_GOOGLE_API_KEY }}
+          PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.PUBLIC_GOOGLE_CLIENT_ID }}
         run: |
           npm ci
           npm run astro build
