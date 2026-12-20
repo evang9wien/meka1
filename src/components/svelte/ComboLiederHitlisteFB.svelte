@@ -396,7 +396,7 @@
               <!-- Zählbadge + Stern für Top-3 + Detail-Button -->
               <div class="flex items-center gap-1 flex-shrink-0">
                 {#if i < 3}
-                  <StarSolid class="{rankColors[rankStyle(places[i]) ?? ''] ?? 'text-gray-400'}" size="sm" />
+                  <StarSolid class={rankColors[rankStyle(places[i]) ?? ''] ?? 'text-gray-400'} size="sm" />
                 {/if}
                 <Badge color="yellow" class="text-sm font-bold px-3 py-1">
                   {lied.count}×
