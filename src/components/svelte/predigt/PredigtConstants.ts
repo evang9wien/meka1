@@ -11,24 +11,37 @@
  *   Dateinamen in Firestore unter `localImage` eintragen — fertig.
  */
 
-// Alle PNGs aus dem Avatar-Ordner per Glob importieren.
+// Alle Bilder aus dem Avatar-Ordner per Glob importieren.
 // Vite verarbeitet damit automatisch jede neue Datei im Ordner.
 const avatarModules = import.meta.glob(
-  '../../../assets/images/avatar/*.{png,svg,webp}',
+  '../../../assets/images/avatar/*.{png,webp}',
   { eager: true }
 ) as Record<string, { default?: { src?: string } | string }>;
 
+// SVGs separat als URL laden: Astro importiert .svg sonst als Komponente (Funktion).
+// Das fällt erst beim serverseitigen Rendern auf (statisch gebaute Termine).
+const avatarSvgUrls = import.meta.glob('../../../assets/images/avatar/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
 // Dateiname → build-verarbeitete URL  (z.B. "stefan-Avatar.png" → "/_astro/stefan-Avatar.XXX.png")
-const avatarByFilename: Record<string, string> = Object.fromEntries(
-  Object.entries(avatarModules).map(([path, mod]) => {
-    const filename = path.split('/').at(-1) as string;
-    const resolved = mod.default;
-    const src = typeof resolved === 'object' && resolved !== null
-      ? (resolved as { src?: string }).src ?? ''
-      : (resolved as string) ?? '';
-    return [filename, src];
-  })
-);
+const avatarByFilename: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(avatarModules).map(([path, mod]) => {
+      const filename = path.split('/').at(-1) as string;
+      const resolved = mod.default;
+      const src = typeof resolved === 'object' && resolved !== null
+        ? (resolved as { src?: string }).src ?? ''
+        : (resolved as string) ?? '';
+      return [filename, src];
+    })
+  ),
+  ...Object.fromEntries(
+    Object.entries(avatarSvgUrls).map(([path, url]) => [path.split('/').at(-1) as string, url])
+  ),
+};
 
 // ─── Exports ─────────────────────────────────────────────────────────────────
 

@@ -6,6 +6,11 @@ on:
   push:
     branches:
       - main
+  # Geplanter Rebuild: aktualisiert die statisch gebauten Gottesdienst-Termine.
+  # Cron läuft in UTC (04:30 UTC = 05:30/06:30 Uhr Wien) und nur auf dem Default-Branch.
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest

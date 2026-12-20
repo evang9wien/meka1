@@ -36,7 +36,12 @@
       },
       {
         "regex": "/root/termine/?",
-        "destination": "/termine",
+        "destination": "/gottesdienste#termine",
+        "type": 301
+      },
+      {
+        "regex": "/termine/?",
+        "destination": "/gottesdienste#termine",
         "type": 301
       },
       {

@@ -38,7 +38,7 @@ Kirchengemeinde.
 Wir finden, das Motto von Paulus passt hervorragend zu unserem Jubiläumsjahr.
 In den kommenden Monaten feiern wir 25 Jahre Messiaskapelle unter dem Motto „Das Gute behaltet“! Schon heute laden wir ein zum großen Festgottesdienst mit Superintendent Matthias Geist am Sonntag, 14. September 2025 um 10 Uhr. Darüber
 hinaus erwarten Sie weitere Veranstaltungen und
-Angebote ([www.evang9.wien/termine](www.evang9.wien/termine)).</br>
+Angebote ([www.evang9.wien/gottesdienste#termine](/gottesdienste#termine)).</br>
 Der Blick auf die vergangenen 25 Jahre macht uns
 dankbar und demütig. Wir wollen das Jahr aktiv dazu nutzen, um in die Zukunft zu schauen. Und in der Gegenwart zu prüfen: Was macht uns aus? Was können wir noch gebrauchen? Was ist das Gute, das sich zu behalten lohnt? <br/><br/>Oder wie Marie Kondo sagt: „Der beste Weg herauszufinden, was wir wirklich brauchen, besteht darin, loszuwerden, was wir nicht brauchen.“<br/><br/>
 Ihr Pfarrer Stefan Fleischner-Janits

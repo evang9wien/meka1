@@ -5,14 +5,57 @@ import Content from '~/components/widgets/Content.astro';
 import Hero from '~/components/widgets/Hero.astro';
 import Termine from '~/parts/gottesdienste/termine.astro';
 import { getPermalink } from '~/utils/permalinks';
-import Calendar from '~/components/svelte/calendar/Calendar.svelte';
+import CalendarStatic from '~/components/svelte/calendar/CalendarStatic.svelte';
+import JsonLD from '~/components/common/JsonLD.astro';
+import { getCalendarItems } from '~/utils/calendar';
 
 const metadata = {
-  title: 'Termine',
+  title: 'Gottesdienste und Termine',
+  description:
+    'Gottesdienste der Evangelischen Messiaskapelle in Wien Alsergrund: jeden Sonntag um 10 Uhr, OASE-Gottesdienst sonntags um 19 Uhr, Kindergottesdienste und alle kommenden Termine. Seegasse 16a, 1090 Wien.',
+};
+
+// Termine werden zur Build-Zeit geladen (statisch, geplanter Rebuild via GitHub Actions)
+const oaseItems = await getCalendarItems('oase');
+
+// Strukturierte Daten (schema.org/Event) für alle öffentlichen Termine.
+// Comboprobe ist eine interne Probe und wird nicht als öffentliches Event ausgezeichnet.
+const location = {
+  '@type': 'Place',
+  name: 'Evangelische Messiaskapelle',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Seegasse 16a',
+    addressLocality: 'Wien',
+    postalCode: '1090',
+    addressCountry: 'AT',
+  },
+};
+const organizer = {
+  '@type': 'Organization',
+  name: 'Evangelische Pfarrgemeinde am Alsergrund',
+  url: 'https://evang9.wien',
+};
+const eventsSchema = {
+  '@graph': (await getCalendarItems())
+    .filter((i) => !i.summary.toLowerCase().includes('comboprobe'))
+    .map((i) => ({
+      '@type': 'Event',
+      name: i.summary,
+      ...(i.description ? { description: i.description } : {}),
+      startDate: i.start,
+      ...(i.end ? { endDate: i.end } : {}),
+      eventStatus: 'https://schema.org/EventScheduled',
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      location,
+      organizer,
+    })),
 };
 ---
 
 <Layout metadata={metadata}>
+  {eventsSchema['@graph'].length > 0 && <JsonLD schema={eventsSchema} />}
+
   <!-- Hero Widget ******************* -->
 
   <Content
@@ -77,7 +120,7 @@ const metadata = {
         in Bibellesung und kurzem Impuls sowie mit Ruhe und Zeit für das persönliche Gebet. <br />
         <h2 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">Jeweils sonntags um 19 Uhr am:</h2>
         <ul class="max-w-md space-y-1 text-gray-500 list-disc list-inside dark:text-gray-400">
-          <Calendar client:load filter="oase" />
+          <CalendarStatic client:load items={oaseItems} />
         </ul>
       </div>
     </Fragment>
@@ -138,7 +181,7 @@ const metadata = {
     </Fragment>
   </Content>
 
-  <Termine bg={false}/>
+  <Termine bg={false} />
 
   <section class="relative not-prose scroll-mt-[72px]" id="kinder"}>
   <div class="absolute inset-0 pointer-events-none -z-[1]" aria-hidden="true">

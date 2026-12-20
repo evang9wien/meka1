@@ -13,6 +13,9 @@ const structuredData = {
   '@context': 'https://schema.org',
   ...schema,
 };
+
+// "<" escapen, damit Texte (z.B. aus dem Kalender) das Script-Tag nicht schließen können
+const json = JSON.stringify(structuredData).replace(/</g, '\\u003c');
 ---
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+<script is:inline type="application/ld+json" set:html={json} />

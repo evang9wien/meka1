@@ -1,6 +1,7 @@
 ---
 import Content from '~/components/widgets/Content.astro';
-import Calendar from '~/components/svelte/calendar/Calendar.svelte';
+import CalendarStatic from '~/components/svelte/calendar/CalendarStatic.svelte';
+import { getCalendarItems } from '~/utils/calendar';
 import { Icon } from 'astro-icon/components';
 
 export interface Props {
@@ -11,6 +12,8 @@ const {
   bg = true
 } = Astro.props;
 
+// Termine zur Build-Zeit laden (statisch, kein Abruf im Browser)
+const items = await getCalendarItems();
 ---
 
 <Content
@@ -28,7 +31,7 @@ const {
   </Fragment>
 
   <Fragment slot="content">
-    <Calendar client:load />
+    <CalendarStatic client:load items={items} />
      Der Terminkalender ist auch <a
       class="text-muted underline dark:text-slate-400"
       href="https://calendar.google.com/calendar/embed?src=095lkf9ujgaa4u1qmi4e2vf00k%40group.calendar.google.com&ctz=Europe%2FVienna"

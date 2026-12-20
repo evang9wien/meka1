@@ -143,7 +143,6 @@ export const headerData = {
     },
     {
       text: 'Mitarbeiten',
-      href: getPermalink('/termine'),
       links: [
         {
           text: 'Mitarbeiten',
@@ -170,7 +169,7 @@ export const headerData = {
       ],
     },
   ],
-  actions: [{ text: 'Termine', href: getPermalink('/termine') }],
+  actions: [{ text: 'Termine', href: getPermalink('/gottesdienste#termine') }],
 };
 
 export const footerData = {
