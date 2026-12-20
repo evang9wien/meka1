@@ -48,6 +48,10 @@ jobs:
           projectId: evang9-combo-4cb8e
         env:
           FIREBASE_CLI_EXPERIMENTS: webframeworks
+          # Firebase (webframeworks) baut Astro beim Deploy erneut -> Keys müssen auch hier gesetzt sein
+          PUBLIC_FIREBASE_API_KEY: ${{ secrets.PUBLIC_FIREBASE_API_KEY }}
+          PUBLIC_GOOGLE_API_KEY: ${{ secrets.PUBLIC_GOOGLE_API_KEY }}
+          PUBLIC_GOOGLE_CLIENT_ID: ${{ secrets.PUBLIC_GOOGLE_CLIENT_ID }}
       
       - name: 🔐 Setup Firebase Service Account Credentials
         run: |
