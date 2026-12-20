@@ -31,10 +31,10 @@
     value: string;
   }
 
-  let termine: Termin[] | undefined;
-  let popupSpinnerModal = true;
+  let termine: Termin[] | undefined = $state();
+  let popupSpinnerModal = $state(true);
   // ShortName → Langname (z.B. "MS" → "Maria Sommer")
-  let memberNames: Record<string, string> = {};
+  let memberNames: Record<string, string> = $state({});
 
   onMount(async () => {
     const app = initAppCheck();

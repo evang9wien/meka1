@@ -58,22 +58,22 @@
     count: number;
   }
 
-  let selectedZeitraum = 6;
+  let selectedZeitraum = $state(6);
 
   /** Comboproben (17:30-Termine) einschließen – nur für terminadmin sichtbar */
-  let includeProben = false;
+  let includeProben = $state(false);
 
   // ---------------------------------------------------------------------------
   // State
   // ---------------------------------------------------------------------------
-  let popupSpinnerModal = true;
-  let dataLoaded = false;
-  let ranking: RankingEntry[] = [];
-  let totalGottesdienste = 0;
-  let totalProben = 0;
+  let popupSpinnerModal = $state(true);
+  let dataLoaded = $state(false);
+  let ranking: RankingEntry[] = $state([]);
+  let totalGottesdienste = $state(0);
+  let totalProben = $state(0);
 
   /** ShortName → "Vorname Nachname" */
-  let nameMap: Map<string, string> = new Map();
+  let nameMap: Map<string, string> = $state(new Map());
 
   // Subscription handle
   let unsubscribe: (() => void) | null = null;
@@ -82,10 +82,12 @@
     initAuth();
   });
 
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadAll(selectedZeitraum);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadAll(selectedZeitraum);
+    }
+  });
 
   function handleZeitraumChange() {
     setTimeout(() => loadStatistik(selectedZeitraum), 100);
@@ -234,8 +236,8 @@
    *   Gleicher Score → gleicher Platz, nächster Platz überspringt.
    *   Beispiel: 10,8,8,7 → Plätze 1,2,2,4
    */
-  $: places = (() => {
-    const result = [];
+  const places = $derived((() => {
+    const result: number[] = [];
     let place = 1;
     for (let i = 0; i < ranking.length; i++) {
       if (i > 0 && ranking[i].count < ranking[i - 1].count) {
@@ -244,7 +246,7 @@
       result.push(place);
     }
     return result;
-  })();
+  })());
 
   function rankStyle(place: number): 'gold' | 'silver' | 'bronze' | null {
     if (place === 1) return 'gold';
@@ -333,29 +335,27 @@
        <!-- Rangliste -->
        <div class="space-y-2">
          {#each ranking as entry, i}
-            {@const place = places[i]}
-            {@const rank = rankStyle(place)}
             <div
               class="flex items-center gap-3 p-3 rounded-lg border
-                {rank === 'gold'   ? 'bg-[#fdf9e8] dark:bg-[#2a2000]/40 border-[#e8cc60]' :
-                 rank === 'silver' ? 'bg-[#f0f5fb] dark:bg-[#1e2d40]/40 border-[#93b3e0]' :
-                 rank === 'bronze' ? 'bg-[#fff0e0] dark:bg-[#2c1800]/40 border-[#f0a040]' :
-                                     'bg-white     dark:bg-[#1e3257]    border-[#bcd0ed] dark:border-[#2c4a7c]'}"
+                {rankStyle(places[i]) === 'gold'   ? 'bg-[#fdf9e8] dark:bg-[#2a2000]/40 border-[#e8cc60]' :
+                 rankStyle(places[i]) === 'silver' ? 'bg-[#f0f5fb] dark:bg-[#1e2d40]/40 border-[#93b3e0]' :
+                 rankStyle(places[i]) === 'bronze' ? 'bg-[#fff0e0] dark:bg-[#2c1800]/40 border-[#f0a040]' :
+                                                     'bg-white     dark:bg-[#1e3257]    border-[#bcd0ed] dark:border-[#2c4a7c]'}"
             >
               <!-- Platz -->
               <div class="w-10 flex-shrink-0 flex justify-center items-center">
-                {#if rank === 'gold'}
+                {#if rankStyle(places[i]) === 'gold'}
                   <AwardSolid class="text-yellow-400" size="xl" />
                   <Tooltip>Platz 1 🥇</Tooltip>
-                {:else if rank === 'silver'}
+                {:else if rankStyle(places[i]) === 'silver'}
                   <AwardSolid class="text-[#6a96d3]" size="xl" />
                   <Tooltip>Platz 2 🥈</Tooltip>
-                {:else if rank === 'bronze'}
+                {:else if rankStyle(places[i]) === 'bronze'}
                   <AwardSolid class="text-orange-600" size="lg" />
                   <Tooltip>Platz 3 🥉</Tooltip>
                 {:else}
                   <span class="text-sm font-semibold text-[#3a61a0] dark:text-[#93b3e0] w-full text-center">
-                    {place}.
+                    {places[i]}.
                   </span>
                 {/if}
               </div>
@@ -397,7 +397,7 @@
              <!-- Zählbadge + Stern für Top-3 -->
              <div class="flex items-center gap-1 flex-shrink-0">
                {#if i < 3}
-                 <StarSolid class="{rankColors[rank ?? ''] ?? 'text-gray-400'}" size="sm" />
+                 <StarSolid class="{rankColors[rankStyle(places[i]) ?? ''] ?? 'text-gray-400'}" size="sm" />
                {/if}
                <Badge color="primary" class="text-sm font-bold px-3 py-1">
                  {entry.count}×

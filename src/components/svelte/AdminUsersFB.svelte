@@ -41,44 +41,46 @@
   }
 
   let dbFireStore: Firestore;
-  let users: UserRecord[] = [];
-  let popupSpinnerModal = false;
-  let dataLoaded = false;
+  let users: UserRecord[] = $state([]);
+  let popupSpinnerModal = $state(false);
+  let dataLoaded = $state(false);
 
   // Rollen bearbeiten
-  let editUser: UserRecord | null = null;
-  let editRoles: string[] = [];
-  let editModalOpen = false;
-  let saveStatus: '' | 'saving' | 'error' = '';
+  let editUser: UserRecord | null = $state(null);
+  let editRoles: string[] = $state([]);
+  let editModalOpen = $state(false);
+  let saveStatus: '' | 'saving' | 'error' = $state('');
 
   // Neuer User
-  let newModalOpen = false;
-  let newUid = '';
-  let newEmail = '';
-  let newVName = '';
-  let newFName = '';
-  let newRoles: string[] = [];
-  let newStatus: '' | 'saving' | 'ok' | 'error' | 'exists' = '';
+  let newModalOpen = $state(false);
+  let newUid = $state('');
+  let newEmail = $state('');
+  let newVName = $state('');
+  let newFName = $state('');
+  let newRoles: string[] = $state([]);
+  let newStatus: '' | 'saving' | 'ok' | 'error' | 'exists' = $state('');
 
   // Löschen
-  let deleteUser: UserRecord | null = null;
-  let deleteModalOpen = false;
+  let deleteUser: UserRecord | null = $state(null);
+  let deleteModalOpen = $state(false);
 
   // Toast
   type ToastColor = 'green' | 'red';
-  let toastMsg = '';
-  let toastType: ToastColor = 'green';
-  let toastVisible = false;
+  let toastMsg = $state('');
+  let toastType: ToastColor = $state('green');
+  let toastVisible = $state(false);
   let toastTimeout: ReturnType<typeof setTimeout>;
 
   // ─── Auth & Laden ─────────────────────────────────────────────────────────
 
   onMount(() => { initAuth(); });
 
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadData();
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadData();
+    }
+  });
 
   const loadData = async () => {
     const app = initAppCheck();
@@ -100,11 +102,11 @@
 
   // ─── Benutzer bearbeiten (Rollen + Namen) ─────────────────────────────────
 
-  let editUid = '';
-  let editVName = '';
-  let editFName = '';
-  let editEmail = '';
-  let editShortName = '';
+  let editUid = $state('');
+  let editVName = $state('');
+  let editFName = $state('');
+  let editEmail = $state('');
+  let editShortName = $state('');
 
   const openEdit = (user: UserRecord) => {
     editUser = user;
@@ -163,7 +165,7 @@
 
   // ─── Neuen User anlegen ───────────────────────────────────────────────────
 
-  let newShortName = '';
+  let newShortName = $state('');
 
   const openNew = () => {
     newUid = '';

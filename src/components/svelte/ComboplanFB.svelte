@@ -43,9 +43,9 @@
     value: string;
   }
 
-  let termine: Termin[] | undefined;
-  let popupSpinnerModal = true;
-  let showComboProben = false;
+  let termine: Termin[] | undefined = $state();
+  let popupSpinnerModal = $state(true);
+  let showComboProben = $state(false);
 
   // Subscription für Firebase Realtime Database
   let termineSubscription: ReturnType<typeof onValue> | null = null;
@@ -56,9 +56,11 @@
   });
 
   // Reaktiv: sobald User eingeloggt → Daten laden
-  $: if ($currentUser && !termineSubscription) {
-    loadTermine();
-  }
+  $effect(() => {
+    if ($currentUser && !termineSubscription) {
+      loadTermine();
+    }
+  });
 
   const loadTermine = () => {
     popupSpinnerModal = true;

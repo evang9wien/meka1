@@ -55,13 +55,13 @@
     [key: string]: unknown;
   }
 
-  let selectedTermin: string | undefined;
-  let lastSelectedTermin: string | undefined;
-  let liederauswahl: LiederauswahlItem[] | undefined;
-  let termine: TerminItem[] | undefined;
+  let selectedTermin: string | undefined = $state();
+  let lastSelectedTermin: string | undefined = $state();
+  let liederauswahl: LiederauswahlItem[] | undefined = $state();
+  let termine: TerminItem[] | undefined = $state();
 
   /** lied_liste_nummer → zuletzt gespieltes Datum (YYYY-MM-DD) */
-  let lastPlayedMap: Map<string, string> = new Map();
+  let lastPlayedMap: Map<string, string> = $state(new Map());
 
   const weeksAgo = (dateStr: string | undefined): string => {
     if (!dateStr) return 'vor mehr als 1 Jahr oder noch nie';
@@ -70,19 +70,19 @@
     return weeks === 0 ? 'diese Woche' : weeks === 1 ? 'vor 1 Woche' : `vor ${weeks} Wochen`;
   };
 
-  let verantwortlich: string | undefined;
-  let popupSpinnerModal = false;
-  let liedTextModal = false;
-  let liedText: string | undefined;
-  let liedTextTitel: string | undefined;
+  let verantwortlich: string | undefined = $state();
+  let popupSpinnerModal = $state(false);
+  let liedTextModal = $state(false);
+  let liedText: string | undefined = $state();
+  let liedTextTitel: string | undefined = $state();
 
-  let storage: ReturnType<typeof getStorage>;
-  let dbFireStore: Firestore;
+  let storage: ReturnType<typeof getStorage> = $state()!;
+  let dbFireStore: Firestore = $state()!;
 
-  let showComboProben = false;
+  let showComboProben = $state(false);
 
   let alleTermine: TerminItem[];
-  let dataLoaded = false;
+  let dataLoaded = $state(false);
 
   const loadLieder = async (termin: TerminItem) => {
     console.log('Selected Termin: ', termin);
@@ -139,10 +139,12 @@
   });
 
   // Reaktiv: sobald User eingeloggt → Daten laden (einmalig)
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadData($currentUser);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadData($currentUser);
+    }
+  });
 
   const loadData = (_user: unknown) => {
     const app = initAppCheck();

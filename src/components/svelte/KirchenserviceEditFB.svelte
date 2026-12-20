@@ -63,24 +63,26 @@
     [key: string]: unknown;
   }
 
-  let popupUserAuthModal = false;
-  let popupSpinnerModal = false;
-  let termine: Termin[] | undefined;
-  let members: Member[] | undefined;
-  let selectedmember: string | undefined;
+  let popupUserAuthModal = $state(false);
+  let popupSpinnerModal = $state(false);
+  let termine: Termin[] | undefined = $state();
+  let members: Member[] | undefined = $state();
+  let selectedmember: string | undefined = $state();
   // let mySnackbar;
   let dbRealtime: ReturnType<typeof getDatabase>;
-  let dataLoaded = false;
+  let dataLoaded = $state(false);
 
   onMount(() => {
     initAuth();
   });
 
   // Reaktiv: sobald User eingeloggt → Daten laden (einmalig)
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    login($currentUser);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      login($currentUser);
+    }
+  });
 
   const loadkirchenservice = () => {
     popupSpinnerModal = true;

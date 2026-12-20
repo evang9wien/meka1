@@ -8,17 +8,20 @@
   import { InfoCircleSolid } from 'flowbite-svelte-icons';
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail } from 'firebase/auth';
 
-  export let auth: boolean;
-  export let callback: () => void;
-  export let popupSimpleLogin: boolean;
+  interface Props {
+    auth: boolean;
+    callback: () => void;
+    popupSimpleLogin: boolean;
+  }
+  let { auth = $bindable(), callback, popupSimpleLogin = $bindable() }: Props = $props();
 
-  let name = '';
-  let password = '';
+  let name = $state('');
+  let password = $state('');
 
-  let loginSucess = false;
-  let loginError = false;
+  let loginSucess = $state(false);
+  let loginError = $state(false);
 
-  let passwordResetMsg = '';
+  let passwordResetMsg = $state('');
 
   const login = () => {
     console.log('Login');

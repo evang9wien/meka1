@@ -3,9 +3,12 @@
   import { ExclamationCircleOutline } from 'flowbite-svelte-icons';
   import LoginSimple from './LoginSimple.svelte';
 
-  export let popupSimpleLogin: boolean;
-  export let auth: boolean;
-  export let callback: () => void;
+  interface Props {
+    popupSimpleLogin: boolean;
+    auth: boolean;
+    callback: () => void;
+  }
+  let { popupSimpleLogin = $bindable(), auth = $bindable(), callback }: Props = $props();
 </script>
 
 <Modal bind:open={popupSimpleLogin} size="xs">

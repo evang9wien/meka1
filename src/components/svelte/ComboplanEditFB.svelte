@@ -66,18 +66,18 @@
     [key: string]: unknown;
   }
 
-  let popupUserAuthModal = false;
-  let popupSpinnerModal = false;
-  let termine: Termin[] | undefined;
-  let members: Member[] | undefined;
-  let selectedmember: string | undefined;
+  let popupUserAuthModal = $state(false);
+  let popupSpinnerModal = $state(false);
+  let termine: Termin[] | undefined = $state();
+  let members: Member[] | undefined = $state();
+  let selectedmember: string | undefined = $state();
   let dbRealtime: ReturnType<typeof getDatabase>;
 
-  let comboAdminModus = false;
+  let comboAdminModus = $state(false);
 
-  let showComboProben = false;
+  let showComboProben = $state(false);
 
-  let dataLoaded = false;
+  let dataLoaded = $state(false);
 
   const loadCombo = () => {
     popupSpinnerModal = true;
@@ -107,10 +107,12 @@
   });
 
   // Reaktiv: sobald User eingeloggt → Daten laden (einmalig)
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadData($currentUser);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadData($currentUser);
+    }
+  });
 
   const loadData = async (user: unknown) => {
     const app = initAppCheck();

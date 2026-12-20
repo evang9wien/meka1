@@ -50,33 +50,35 @@
     [key: string]: unknown;
   }
 
-  let liederListe: Termin[] = [];
-  let liederListeAll: Termin[] = [];
-  let liederListeKat: string | undefined;
+  let liederListe: Termin[] = $state([]);
+  let liederListeAll: Termin[] = $state([]);
+  let liederListeKat: string | undefined = $state();
 
-  let open = false;
-  let liedtext: string | undefined;
-  let liedtitelDlg: string | undefined;
-  let response = 'Nothing yet.';
+  let open = $state(false);
+  let liedtext: string | undefined = $state();
+  let liedtitelDlg: string | undefined = $state();
+  let response = $state('Nothing yet.');
 
-  let popupSpinnerModal = false;
+  let popupSpinnerModal = $state(false);
   const yearNow = new Date().getFullYear();
 
   let storage: ReturnType<typeof getStorage>;
   let dbFireStore: Firestore;
   let dbRealtime: ReturnType<typeof getDatabase>;
   let alleLieder: LiedEintrag[];
-  let dataLoaded = false;
+  let dataLoaded = $state(false);
 
   onMount(() => {
     initAuth();
   });
 
   // Reaktiv: sobald User eingeloggt → Daten laden (einmalig)
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadData($currentUser);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadData($currentUser);
+    }
+  });
 
   const loadData = async (user: unknown) => {
     console.log('User Auth');
@@ -180,11 +182,11 @@
     liederListeAll.sort(sortFct);
     liederListeAll = liederListeAll;
   }
-  let filterNoten = '';
-  let inputA = '';
+  let filterNoten = $state('');
+  let inputA = $state('');
   let floatingLabelA: unknown;
 
-  let selectedYear: number = yearNow;
+  let selectedYear: number = $state(yearNow);
   let years = [...Array(10).keys()]
     .map((x) => yearNow - x)
     .map((y) => ({

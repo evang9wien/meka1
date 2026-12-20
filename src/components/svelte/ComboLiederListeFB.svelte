@@ -46,33 +46,35 @@
     [key: string]: unknown;
   }
 
-  let liederListe: LiedEintrag[] = [];
-  let liederListeAll: LiedEintrag[] = [];
-  let liederListeKat: LiedEintrag[] = [];
+  let liederListe: LiedEintrag[] = $state([]);
+  let liederListeAll: LiedEintrag[] = $state([]);
+  let liederListeKat: LiedEintrag[] = $state([]);
 
-  let popupSpinnerModal = false;
+  let popupSpinnerModal = $state(false);
   let storage: ReturnType<typeof getStorage>;
   let dbFireStore: Firestore;
   let functions: ReturnType<typeof getFunctions>;
-  let comboListRole = false;
-  let dataLoaded = false;
+  let comboListRole = $state(false);
+  let dataLoaded = $state(false);
 
   let alleLiederTexte: import('firebase/firestore').QuerySnapshot;
   let searchLiederFn: import('firebase/functions').HttpsCallable;
   let searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
   /** Spielstatistik aus den letzten 12 Monaten. */
-  let spielstatistikMap: Map<string, { count: number; lastPlayed: string }> = new Map();
+  let spielstatistikMap: Map<string, { count: number; lastPlayed: string }> = $state(new Map());
   const STATISTIK_MONATE = 12;
 
   onMount(() => {
     initAuth();
   });
 
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadData($currentUser);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadData($currentUser);
+    }
+  });
 
   // ---------------------------------------------------------------------------
   // Daten laden
@@ -172,12 +174,12 @@
   // ---------------------------------------------------------------------------
   // Filter
   // ---------------------------------------------------------------------------
-  let filterNoten = '';
-  let filterLiedtext = '';
-  let filterKat = 'Combolieder';
+  let filterNoten = $state('');
+  let filterLiedtext = $state('');
+  let filterKat = $state('Combolieder');
 
   /** true = Filterwerte haben sich geändert, aber noch nicht gesucht */
-  let filterDirty = false;
+  let filterDirty = $state(false);
 
   const kategorien = [
     { value: 'Alle Lieder',  name: 'Alle Lieder'      },
@@ -185,9 +187,9 @@
   ];
 
   // Snapshot der zuletzt angewendeten Filterwerte – für Dirty-Vergleich
-  let appliedFilterNoten = '';
-  let appliedFilterLiedtext = '';
-  let appliedFilterKat = 'Combolieder';
+  let appliedFilterNoten = $state('');
+  let appliedFilterLiedtext = $state('');
+  let appliedFilterKat = $state('Combolieder');
 
   function markDirty() {
     filterDirty =
@@ -266,16 +268,19 @@
   // ---------------------------------------------------------------------------
   // Detail-Popup – lazy (nur beim Öffnen wird Firestore/Storage angefragt)
   // ---------------------------------------------------------------------------
-  let detailOpen = false;
-  let detailLied: LiedEintrag | null = null;
+  let detailOpen = $state(false);
+  let detailLied: LiedEintrag | null = $state(null);
   /** Firestore-Daten: null=loading, false=nicht vorhanden, object=geladen */
-  let detailDaten: Record<string, unknown> | null | false = null;
-  let detailLoading = false;
-  let mp3UrlPromise: Promise<string> | null = null;
-  let notenUrlPromise: Promise<string> | null = null;
+  let detailDaten: Record<string, unknown> | null | false = $state(null);
+  let detailLoading = $state(false);
+  let mp3UrlPromise: Promise<string> | null = $state(null);
+  let notenUrlPromise: Promise<string> | null = $state(null);
 
   /** Reaktive Spielstatistik für das aktuell geöffnete Lied */
-  $: detailStat = detailLied ? spielstatistikMap.get(detailLied.ID) ?? null : null;
+  const detailStat = $derived.by(() => {
+    const lied = detailLied;
+    return lied ? spielstatistikMap.get(lied.ID) ?? null : null;
+  });
 
   async function openDetail(lied: LiedEintrag) {
     detailLied = lied;
@@ -391,7 +396,6 @@
         <!-- Lieder-Liste -->
         <div class="space-y-2">
           {#each liederListe as lied}
-            {@const stat = spielstatistikMap.get(lied.ID)}
             <div class="flex items-center gap-3 p-3 rounded-lg border bg-white dark:bg-[#1e3257] border-[#bcd0ed] dark:border-[#2c4a7c] hover:brightness-95 transition-all">
 
               <!-- Icon – klickbar für Detail-Popup -->
@@ -416,14 +420,14 @@
                   {#if lied.Aktiv}
                     <span class="text-xs text-primary-500 dark:text-primary-400">Gesungenes Lied</span>
                   {/if}
-                  {#if stat}
+                  {#if spielstatistikMap.get(lied.ID)}
                     <span class="text-xs text-[#c06000] dark:text-[#f0a040] flex items-center gap-0.5">
                       <FireSolid size="xs" />
-                      {stat.count}× in {STATISTIK_MONATE} Mon.
+                      {spielstatistikMap.get(lied.ID)!.count}× in {STATISTIK_MONATE} Mon.
                     </span>
                     <span class="text-xs text-[#6a96d3] dark:text-[#93b3e0] flex items-center gap-0.5">
                       <CalendarMonthOutline size="xs" />
-                      Zuletzt: {stat.lastPlayed}
+                      Zuletzt: {spielstatistikMap.get(lied.ID)!.lastPlayed}
                     </span>
                   {/if}
                 </div>

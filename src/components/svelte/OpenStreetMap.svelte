@@ -4,20 +4,22 @@
   import L from 'leaflet';
   import type { Map as LeafletMap, Marker } from 'leaflet';
 
-  export let view: [number, number];
-  export let zoom: number;
-  export let maxZoom: number;
-  export let minZoom: number;
-  export let marker: [number, number];
-  export let markerPopup: string;
-  export let markerPath: string;
+  interface Props {
+    view: [number, number];
+    zoom: number;
+    maxZoom: number;
+    minZoom: number;
+    marker: [number, number];
+    markerPopup: string;
+    markerPath: string;
+  }
+  let { view, zoom, maxZoom, minZoom, marker, markerPopup, markerPath }: Props = $props();
 
   let map: LeafletMap;
   let mark: Marker;
 
-  L.Icon.Default.prototype.options.imagePath = String(markerPath);
-
   onMount(async () => {
+    L.Icon.Default.prototype.options.imagePath = String(markerPath);
     map = L.map('map', {
       dragging: !L.Browser.mobile,
       scrollWheelZoom: false,

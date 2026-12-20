@@ -6,18 +6,18 @@
   import { EnvelopeSolid } from 'flowbite-svelte-icons';
   import { Card } from 'flowbite-svelte';
 
-  let registerSuccessful = false;
-  let registerFailed = false;
-  let optInChecked = false;
-  let emailValue = '';
-  let optInInput: HTMLInputElement;
-  let emailInput: HTMLInputElement;
-  let errorText = '';
+  let registerSuccessful = $state(false);
+  let registerFailed = $state(false);
+  let optInChecked = $state(false);
+  let emailValue = $state('');
+  let optInInput: HTMLInputElement = $state()!;
+  let emailInput: HTMLInputElement = $state()!;
+  let errorText = $state('');
 
   let url =
     'https://dd82935b.sibforms.com/serve/MUIFABI1M965SxHkTk2d4-VW43vzmmDkFdalvRQrqctYApKtF64YRbk0oTY-_eGs6c8K0QCmRUp9SnitxzKzjt_c1FNuAtqyNIdU1lxaxrRnEPMlZ_c4MB3iG4Q3z7EBYwAAVmNezVxlLR5mpYWaCJP6vSXPf4V3DUaEN1uuMj1DD7JVRmCkp7KCPjvq6LHO5OYKoDVav8ISILIj';
-  let submitFrame: HTMLIFrameElement;
-  let submitFrameDocStatus = 0; // 0 = not loaded. 1 = srcdoc set, 2 = submitted
+  let submitFrame: HTMLIFrameElement = $state()!;
+  let submitFrameDocStatus = $state(0); // 0 = not loaded. 1 = srcdoc set, 2 = submitted
 
   onMount(async () => {
     emailInput = document.getElementById('EMAIL') as HTMLInputElement;
@@ -152,7 +152,7 @@
         id="submitFrame"
         src="about:blank"
         title="submitFrame"
-        on:load={SubFrameLoaded}
+        onload={SubFrameLoaded}
         allow="fullscreen 'none'"
       ></iframe>
     </div>

@@ -28,10 +28,13 @@
     return getPredigerKuerzelFromStore(description);
   }
 
-  export let filter: string | undefined = undefined;
+  interface Props {
+    filter?: string;
+  }
+  let { filter = undefined }: Props = $props();
 
-  let items: CalendarItem[] = [];
-  let loaded = false;
+  let items: CalendarItem[] = $state([]);
+  let loaded = $state(false);
 
   onMount(async () => {
     dayjs.locale('de');

@@ -4,8 +4,11 @@
   import LoginFire from './LoginFire.svelte';
   import type { Auth } from 'firebase/auth';
 
-  export let popupFireBaseLogin: boolean;
-  export let auth: Auth | null;
+  interface Props {
+    popupFireBaseLogin: boolean;
+    auth: Auth | null;
+  }
+  let { popupFireBaseLogin = $bindable(), auth }: Props = $props();
 </script>
 
 <Modal bind:open={popupFireBaseLogin} size="xs">

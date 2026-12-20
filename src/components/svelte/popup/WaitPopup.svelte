@@ -1,8 +1,12 @@
 <script lang="ts">
   import { Modal, Button } from 'flowbite-svelte';
   import { Spinner } from 'flowbite-svelte';
-  export let popupSpinnerModal: boolean = false;
-  export let message: string = '';
+
+  interface Props {
+    popupSpinnerModal?: boolean;
+    message?: string;
+  }
+  let { popupSpinnerModal = $bindable(false), message = '' }: Props = $props();
 </script>
 
 <Modal bind:open={popupSpinnerModal} size="sm" autoclose>

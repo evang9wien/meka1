@@ -51,32 +51,34 @@
     daten: string[];
   }
 
-  let selectedZeitraum = 2;
+  let selectedZeitraum = $state(2);
 
   // ---------------------------------------------------------------------------
   // State – Hauptliste
   // ---------------------------------------------------------------------------
-  let popupSpinnerModal = true;
-  let dataLoaded = false;
-  let hitliste: HitlistenEintrag[] = [];
+  let popupSpinnerModal = $state(true);
+  let dataLoaded = $state(false);
+  let hitliste: HitlistenEintrag[] = $state([]);
 
   /** ID → Liedtitel */
-  let liederMap: Map<string, string> = new Map();
+  let liederMap: Map<string, string> = $state(new Map());
 
   let unsubscribe: (() => void) | null = null;
   let dbRealtime: ReturnType<typeof getDatabase> | null = null;
   let dbFireStore: Firestore | null = null;
   let storage: ReturnType<typeof getStorage> | null = null;
-  let comboListRole = false;
+  let comboListRole = $state(false);
 
   onMount(() => {
     initAuth();
   });
 
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadAll(selectedZeitraum);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadAll(selectedZeitraum);
+    }
+  });
 
   function handleZeitraumChange() {
     setTimeout(() => loadHitliste(selectedZeitraum), 100);
@@ -197,8 +199,8 @@
   // ---------------------------------------------------------------------------
   // Platzberechnung (Standard-Competition-Ranking: 1,1,3 … bei Gleichstand)
   // ---------------------------------------------------------------------------
-  $: places = (() => {
-    const result = [];
+  const places = $derived((() => {
+    const result: number[] = [];
     let place = 1;
     for (let i = 0; i < hitliste.length; i++) {
       if (i > 0 && hitliste[i].count < hitliste[i - 1].count) {
@@ -207,7 +209,7 @@
       result.push(place);
     }
     return result;
-  })();
+  })());
 
   function rankStyle(place: number): 'gold' | 'silver' | 'bronze' | null {
     if (place === 1) return 'gold';
@@ -225,16 +227,16 @@
   // ---------------------------------------------------------------------------
   // Detail-Popup – lazy loading (erst beim Öffnen)
   // ---------------------------------------------------------------------------
-  let detailOpen = false;
+  let detailOpen = $state(false);
 
-  let detailLied: HitlistenEintrag | null = null;
+  let detailLied: HitlistenEintrag | null = $state(null);
 
   /** Firestore-Daten des Liedes. null=loading, false=nicht vorhanden, object=geladen */
-  let detailDaten: Record<string, unknown> | null | false = null;
-  let detailLoading = false;
+  let detailDaten: Record<string, unknown> | null | false = $state(null);
+  let detailLoading = $state(false);
 
-  let mp3UrlPromise: Promise<string> | null = null;
-  let notenUrlPromise: Promise<string> | null = null;
+  let mp3UrlPromise: Promise<string> | null = $state(null);
+  let notenUrlPromise: Promise<string> | null = $state(null);
 
   async function openDetail(lied: HitlistenEintrag) {
     detailLied = lied;
@@ -341,29 +343,27 @@
         <!-- Rangliste -->
         <div class="space-y-2">
           {#each hitliste as lied, i}
-            {@const place = places[i]}
-            {@const rank = rankStyle(place)}
             <div
               class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer hover:brightness-95 transition-all
-                {rank === 'gold'   ? 'bg-[#fdf9e8] dark:bg-[#2a2000]/40 border-[#e8cc60]' :
-                 rank === 'silver' ? 'bg-[#f0f5fb] dark:bg-[#1e2d40]/40 border-[#93b3e0]' :
-                 rank === 'bronze' ? 'bg-[#fff0e0] dark:bg-[#2c1800]/40 border-[#f0a040]' :
-                                     'bg-white     dark:bg-[#1e3257]    border-[#bcd0ed] dark:border-[#2c4a7c]'}"
+                {rankStyle(places[i]) === 'gold'   ? 'bg-[#fdf9e8] dark:bg-[#2a2000]/40 border-[#e8cc60]' :
+                 rankStyle(places[i]) === 'silver' ? 'bg-[#f0f5fb] dark:bg-[#1e2d40]/40 border-[#93b3e0]' :
+                 rankStyle(places[i]) === 'bronze' ? 'bg-[#fff0e0] dark:bg-[#2c1800]/40 border-[#f0a040]' :
+                                                     'bg-white     dark:bg-[#1e3257]    border-[#bcd0ed] dark:border-[#2c4a7c]'}"
             >
               <!-- Platz -->
               <div class="w-10 flex-shrink-0 flex justify-center items-center">
-                {#if rank === 'gold'}
+                {#if rankStyle(places[i]) === 'gold'}
                   <AwardSolid class="text-yellow-400" size="xl" />
                   <Tooltip>Platz 1 🥇</Tooltip>
-                {:else if rank === 'silver'}
+                {:else if rankStyle(places[i]) === 'silver'}
                   <AwardSolid class="text-[#6a96d3]" size="xl" />
                   <Tooltip>Platz 2 🥈</Tooltip>
-                {:else if rank === 'bronze'}
+                {:else if rankStyle(places[i]) === 'bronze'}
                   <AwardSolid class="text-orange-600" size="lg" />
                   <Tooltip>Platz 3 🥉</Tooltip>
                 {:else}
                   <span class="text-sm font-semibold text-[#3a61a0] dark:text-[#93b3e0] w-full text-center">
-                    {place}.
+                    {places[i]}.
                   </span>
                 {/if}
               </div>
@@ -396,7 +396,7 @@
               <!-- Zählbadge + Stern für Top-3 + Detail-Button -->
               <div class="flex items-center gap-1 flex-shrink-0">
                 {#if i < 3}
-                  <StarSolid class="{rankColors[rank ?? ''] ?? 'text-gray-400'}" size="sm" />
+                  <StarSolid class="{rankColors[rankStyle(places[i]) ?? ''] ?? 'text-gray-400'}" size="sm" />
                 {/if}
                 <Badge color="yellow" class="text-sm font-bold px-3 py-1">
                   {lied.count}×

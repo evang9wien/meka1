@@ -76,40 +76,40 @@
     [key: string]: unknown;
   }
 
-  let popupModal = false;
-  let popupSpinnerModal = false;
-  let liedTextModal = false;
-  let liedText = '';
-  let liedTextTitel = '';
-  let selectedTermin: string | undefined;
+  let popupModal = $state(false);
+  let popupSpinnerModal = $state(false);
+  let liedTextModal = $state(false);
+  let liedText = $state('');
+  let liedTextTitel = $state('');
+  let selectedTermin: string | undefined = $state();
 
-  let termine: TerminItem[] | undefined;
+  let termine: TerminItem[] | undefined = $state();
 
-  let verantwortlich: string | undefined;
+  let verantwortlich: string | undefined = $state();
 
   // Entspricht der DB Tabelle lied_reihenfolge
   let liederReihenfolgeDBTemplate: LiedReihenfolgeItem[];
   // Entspricht der DB Tabelle lied_auswahl für das selektierte Datum
-  let liederDBAuswahl: Array<Record<string, unknown>> = [];
+  let liederDBAuswahl: Array<Record<string, unknown>> = $state([]);
   // Entspricht den den akteuell selektierten Liedern inklusive der geladenen Liedauswahl
-  let liedReihenfolgeSelected: LiedReihenfolgeItem[];
+  let liedReihenfolgeSelected: LiedReihenfolgeItem[] = $state([]);
 
-  let comboLieder: LiedEintrag[];
+  let comboLieder: LiedEintrag[] = $state([]);
   const comboLiederDef = ['2', '3', '5', '6', '7', '8'];
-  let alleLieder: LiedEintrag[];
+  let alleLieder: LiedEintrag[] = $state([]);
 
-  let storage: ReturnType<typeof getStorage>;
-  let dbFireStore: Firestore;
-  let dbRealtime: ReturnType<typeof getDatabase>;
+  let storage: ReturnType<typeof getStorage> = $state()!;
+  let dbFireStore: Firestore = $state()!;
+  let dbRealtime: ReturnType<typeof getDatabase> = $state()!;
 
-  let dbRealtimeOnce = false;
+  let dbRealtimeOnce = $state(false);
 
-  let showComboProben = false;
+  let showComboProben = $state(false);
 
   let alleTermine: TerminItem[];
 
   /** lied_liste_nummer → zuletzt gespieltes Datum (YYYY-MM-DD) */
-  let lastPlayedMap: Map<string, string> = new Map();
+  let lastPlayedMap: Map<string, string> = $state(new Map());
 
   const weeksAgo = (dateStr: string | undefined): string => {
     if (!dateStr) return 'vor mehr als 1 Jahr oder noch nie';
@@ -168,7 +168,7 @@
     sendEmailHrefRefresh();
   };
 
-  let dataLoaded = false;
+  let dataLoaded = $state(false);
 
   onMount(() => {
     console.log('FireBase');
@@ -176,10 +176,12 @@
   });
 
   // Reaktiv: sobald User eingeloggt → Daten laden (einmalig)
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadData($currentUser);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadData($currentUser);
+    }
+  });
 
   const loadData = async (_user: unknown) => {
     const app = initAppCheck();
@@ -425,8 +427,8 @@
     // console.log('Dupl: ', liedReihenfolgeSelected);
   };
 
-  let sendEmailHref: string | undefined;
-  let isLiedSelected = false;
+  let sendEmailHref: string | undefined = $state();
+  let isLiedSelected = $state(false);
   const sendEmailHrefRefresh = () => {
     let body = 'Liebe Combo!%0D%0A%0D%0A';
     if (liedReihenfolgeSelected)
@@ -512,7 +514,7 @@
             >
             <InfoCircleOutline class="mb-4 mr-4" size="xl"></InfoCircleOutline>
             <Tooltip>Für die Liederauswahl den Termin <br /> und die Lieder auswählen und speichern.</Tooltip>
-            <A class="mb-4 mr-4" color="cyan" disabled={disableEmailButton()} on:click={(e) => {
+            <A class="mb-4 mr-4" color="cyan" disabled={disableEmailButton()} onclick={(e) => {
                 if (disableEmailButton()) {
                   e.preventDefault();
                   e.stopPropagation();

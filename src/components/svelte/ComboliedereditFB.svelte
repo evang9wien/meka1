@@ -58,30 +58,30 @@
     [key: string]: unknown;
   }
 
-  let popupModal = false;
-  let popupErrorModal = false;
-  let comboLiederEdit = false;
-  let responseData: unknown;
-  let popupSpinnerModal = false;
-  let popupUserAuthModal = false;
-  let popupSpinnerUploadModal = false;
-  let popupLiedGespeichert = false;
-  let selectedLied: string | undefined;
-  let loadedLied: Lied = {};
-  let alleLieder: Array<{ name: string; value: string; ID: string }>;
-  let liedGesungen = false;
+  let popupModal = $state(false);
+  let popupErrorModal = $state(false);
+  let comboLiederEdit = $state(false);
+  let responseData: unknown = $state();
+  let popupSpinnerModal = $state(false);
+  let popupUserAuthModal = $state(false);
+  let popupSpinnerUploadModal = $state(false);
+  let popupLiedGespeichert = $state(false);
+  let selectedLied: string | undefined = $state();
+  let loadedLied: Lied = $state({});
+  let alleLieder: Array<{ name: string; value: string; ID: string }> = $state([]);
+  let liedGesungen = $state(false);
 
-  let notenPdf: File | undefined;
-  let liedMp3: File | undefined;
+  let notenPdf: File | undefined = $state();
+  let liedMp3: File | undefined = $state();
 
-  let kategorien: Array<{ value: string; name: string; Typ: string }> = [];
-  let kategorie: string | undefined;
+  let kategorien: Array<{ value: string; name: string; Typ: string }> = $state([]);
+  let kategorie: string | undefined = $state();
 
   let storage: ReturnType<typeof getStorage>;
   let dbFireStore: Firestore;
 
-  let dataLoaded = false;
-  let roleCheckDone = false;
+  let dataLoaded = $state(false);
+  let roleCheckDone = $state(false);
 
   onMount(() => {
     console.log('onMount');
@@ -89,10 +89,12 @@
   });
 
   // Reaktiv: sobald User eingeloggt → Daten laden (einmalig)
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadData($currentUser);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadData($currentUser);
+    }
+  });
 
   const loadData = async (user: { uid: string }) => {
     console.log('User Auth');
@@ -270,7 +272,7 @@
 
       <!-- <Section name="crudcreateform"> -->
       <h2 class="mb-4 text-xl font-bold text-[#1e3257] dark:text-[#dce9f7]">Lied anlegen oder bearbeiten</h2>
-      <form id="liedform" on:submit|preventDefault={handleSubmit}>
+      <form id="liedform" onsubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <div class="grid gap-4 sm:grid-cols-2 sm:gap-6">
           <div class="sm:col-span-2">
             <Label for="name" class="mb-2">Titel*</Label>

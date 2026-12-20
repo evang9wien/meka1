@@ -45,7 +45,7 @@
   import { doc, getDoc } from 'firebase/firestore';
   import { initAuth, currentUser, authReady } from '../stores/authStore.ts';
   import { initAppCheck, getDb } from '../firebase/firebase.ts';
-  import { predigerList, initPredigerStore } from '../stores/predigerStore.ts';
+  import { predigerList, initPredigerStore, type PredigerEntry } from '../stores/predigerStore.ts';
   import WaitPopup from '../popup/WaitPopup.svelte';
   import LoginFirebase from '../auth/LoginFirebase.svelte';
 
@@ -65,26 +65,26 @@
   // ---------------------------------------------------------------------------
   let dbRealtime: any;
   let dbFireStore: any;
-  let terminAdminRole = false;
-  let dataLoaded = false;
-  let popupSpinnerModal = false;
+  let terminAdminRole = $state(false);
+  let dataLoaded = $state(false);
+  let popupSpinnerModal = $state(false);
   let googleTokenClient: any = null;
   let googleAccessToken: string = '';
-  let googleSignedIn = false;
-  let googleConnectModalOpen = false;
+  let googleSignedIn = $state(false);
+  let googleConnectModalOpen = $state(false);
   let pendingAction: (() => void) | null = null;
-  let deleteConfirmIdx: number | null = null;
-  let deleteConfirmOpen = false;
-  let savingIdx: number | null = null;
-  let newRowsTyp: TerminTyp | null = null;
+  let deleteConfirmIdx: number | null = $state(null);
+  let deleteConfirmOpen = $state(false);
+  let savingIdx: number | null = $state(null);
+  let newRowsTyp: TerminTyp | null = $state(null);
   // Google-Calendar-Events (ab heute) als Map timestamp → event, für Abgleich
-  let gcalEvents: Map<string, any> = new Map();
-  let gcalLoading = false;
-  $: gcalTimestamps = new Set(gcalEvents.keys());
+  let gcalEvents: Map<string, any> = $state(new Map());
+  let gcalLoading = $state(false);
+  let gcalTimestamps = $derived(new Set(gcalEvents.keys()));
 
   // Filter: 'ALL' | 'GD' | 'CP'
   type FilterTyp = 'ALL' | 'GD' | 'CP';
-  let filterTyp: FilterTyp = 'ALL';
+  let filterTyp: FilterTyp = $state('ALL');
 
   // ---------------------------------------------------------------------------
   // TerminRow
@@ -174,12 +174,12 @@
   }
 
   // Alle Zeilen (neue + geladene), sortiert nach Datum
-  let rows: TerminRow[] = [];
+  let rows: TerminRow[] = $state([]);
 
   // Gefilterte Zeilen für die Tabelle
-  $: filteredRows = filterTyp === 'ALL'
+  let filteredRows = $derived(filterTyp === 'ALL'
     ? rows
-    : rows.filter((r) => r.typ === filterTyp);
+    : rows.filter((r) => r.typ === filterTyp));
 
   // ---------------------------------------------------------------------------
   // Hilfsfunktionen
@@ -352,10 +352,14 @@
   ];
 
   // Entfernt alle bekannten Prediger-Varianten und Titel aus einem Text
-  function stripPredigerAndTitlesDiff(text: string): string {
+  function stripPredigerAndTitlesDiff(text: string, list: PredigerEntry[] | null = $predigerList): string {
     let result = text;
-    for (const p of ($predigerList ?? [])) {
-      for (const v of (p.varianten ?? [])) {
+    for (const p of (list ?? [])) {
+      const variants = [
+        ...(p.varianten ?? []),
+        p.langname ?? '',
+      ].filter(Boolean);
+      for (const v of variants) {
         result = result.replace(
           new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*,?', 'gi'), ' '
         );
@@ -368,7 +372,7 @@
   }
 
   // Parst eine GCal-Beschreibung → { abendmahl, kommentar }
-  function parseGcalDescription(desc: string): { abendmahl: boolean; kommentar: string } {
+  function parseGcalDescription(desc: string, list: PredigerEntry[] | null = $predigerList): { abendmahl: boolean; kommentar: string } {
     if (!desc) return { abendmahl: false, kommentar: '' };
 
     // Zeilenweise (neues Format mit \n)
@@ -378,11 +382,12 @@
       for (const line of desc.split('\n').map(l => l.trim()).filter(Boolean)) {
         if (/~\s*Y/i.test(line)) { abendmahl = true; continue; }
         // Prediger-Zeile überspringen
-        const isPredigerLine = ($predigerList ?? []).some(p =>
-          (p.varianten ?? []).some(v => line.toUpperCase().includes(v.toUpperCase()))
-        );
+        const isPredigerLine = (list ?? []).some(p => {
+          const variants = [...(p.varianten ?? []), p.langname ?? ''].filter(Boolean);
+          return variants.some(v => line.toUpperCase().includes(v.toUpperCase()));
+        });
         if (isPredigerLine) {
-          const rest = stripPredigerAndTitlesDiff(line);
+          const rest = stripPredigerAndTitlesDiff(line, list);
           if (rest) zusatzLines.push(rest);
           continue;
         }
@@ -393,7 +398,7 @@
 
     // Legacy-Einzeiler (komma-separiert): "Name, Titel, ~ Y, Kommentar"
     const abendmahl = /~\s*Y/i.test(desc);
-    const kommentar = stripPredigerAndTitlesDiff(desc)
+    const kommentar = stripPredigerAndTitlesDiff(desc, list)
       .replace(/~\s*Y\s*/gi, ' ')   // ~ Y entfernen
       .replace(/\s{2,}/g, ' ')       // doppelte Leerzeichen
       .replace(/^[\s,]+|[\s,]+$/g, '') // führende/abschließende Kommas nach allen Removes
@@ -403,14 +408,15 @@
 
   // Vergleicht Firebase-Zeile mit Google-Calendar-Event.
   // Gibt Abweichungen als lesbaren String zurück, oder '' wenn alles gleich.
-  function gcalDiff(row: TerminRow): string {
+  function gcalDiff(row: TerminRow, list: PredigerEntry[] | null = $predigerList): string {
     if (row.isNew || row.editing) return '';
+    if (!list) return ''; // Prediger-Daten noch nicht geladen → Diff noch nicht verlässlich
     const gcalEvent = gcalEvents.get(row.originalTimestamp);
     if (!gcalEvent) return '';
     if (row.typ === 'CP') return ''; // Comboproben haben keine relevanten Felder
 
     const { abendmahl: gcalAbendmahl, kommentar: gcalKommentar } =
-      parseGcalDescription(gcalEvent.description ?? '');
+      parseGcalDescription(gcalEvent.description ?? '', list);
 
     const diffs: string[] = [];
     if (row.abendmahl !== gcalAbendmahl) {
@@ -677,7 +683,7 @@
   async function syncAllToGcal() {
     if (!googleSignedIn) { pendingAction = syncAllToGcal; googleConnectModalOpen = true; return; }
     for (let i = 0; i < rows.length; i++) {
-      if (!rows[i].isNew && !rows[i].editing && gcalDiff(rows[i])) {
+      if (!rows[i].isNew && !rows[i].editing && gcalDiff(rows[i], $predigerList)) {
         await syncRowToGcal(i);
       }
     }
@@ -759,10 +765,12 @@
   // ---------------------------------------------------------------------------
   onMount(() => { initAuth(); });
 
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadData($currentUser);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadData($currentUser);
+    }
+  });
 
   const loadData = async (user: any) => {
     const app = initAppCheck();
@@ -874,7 +882,6 @@
           </TableHead>
           <TableBody>
             {#each filteredRows as row (row.originalTimestamp || row.datum + row.uhrzeit + row.isNew)}
-              {@const gIdx = globalIdx(row)}
               <TableBodyRow class={
                 row.saved         ? 'bg-green-50 dark:bg-green-950' :
                 row.error         ? 'bg-red-50 dark:bg-red-950' :
@@ -915,7 +922,7 @@
                     <div class="relative w-full">
                       <select
                         bind:value={row.typ}
-                        onchange={() => onTypChange(gIdx)}
+                        onchange={() => onTypChange(globalIdx(row))}
                         class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-1.5 pl-8 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500"
                       >
                         <option value="GD">Gottesdienst</option>
@@ -991,8 +998,8 @@
                         <input
                           type="checkbox"
                           class="w-5 h-5 accent-blue-600 cursor-pointer"
-                          checked={rows[gIdx].abendmahl}
-                          onchange={(e) => { rows[gIdx] = { ...rows[gIdx], abendmahl: (e.target as HTMLInputElement).checked }; rows = [...rows]; }}
+                          checked={rows[globalIdx(row)].abendmahl}
+                          onchange={(e) => { const gi = globalIdx(row); rows[gi] = { ...rows[gi], abendmahl: (e.target as HTMLInputElement).checked }; rows = [...rows]; }}
                         />
                       </label>
                     {:else}
@@ -1021,15 +1028,15 @@
                   <div class="flex flex-col gap-1">
                     {#if row.editing}
                       <!-- Speichern -->
-                      <Button size="xs" color="blue" disabled={savingIdx !== null} onclick={() => saveRow(gIdx)}>
-                        {#if savingIdx === gIdx}
+                      <Button size="xs" color="blue" disabled={savingIdx !== null} onclick={() => saveRow(globalIdx(row))}>
+                        {#if savingIdx === globalIdx(row)}
                           <Spinner size="4" class="mr-1" /> Speichern…
                         {:else}
                           <FolderPlusOutline class="mr-1 h-3 w-3" /> Speichern
                         {/if}
                       </Button>
                       <!-- Abbrechen -->
-                      <Button size="xs" color="alternative" onclick={() => cancelEdit(gIdx)}>
+                      <Button size="xs" color="alternative" onclick={() => cancelEdit(globalIdx(row))}>
                         <CloseOutline class="mr-1 h-3 w-3" /> Abbrechen
                       </Button>
                     {:else}
@@ -1046,22 +1053,22 @@
                         </Alert>
                       {/if}
                       <!-- Abgleich-Warnung: Inhalt weicht ab -->
-                      {#if !gcalLoading && gcalDiff(row)}
+                      {#if !gcalLoading && $predigerList && gcalDiff(row, $predigerList)}
                         <Alert color="yellow" class="p-1 text-xs mb-1">
                           <ExclamationCircleOutline class="h-3 w-3 shrink-0 inline mr-1" />
                           <strong>GCal weicht ab:</strong><br/>
-                          {gcalDiff(row)}
+                          {gcalDiff(row, $predigerList)}
                         </Alert>
-                        <Button size="xs" color="yellow" onclick={() => syncRowToGcal(gIdx)}>
+                        <Button size="xs" color="yellow" onclick={() => syncRowToGcal(globalIdx(row))}>
                           <ArrowsRepeatOutline class="mr-1 h-3 w-3" /> Bereinigen
                         </Button>
                       {/if}
                       <!-- Bearbeiten -->
-                      <Button size="xs" color="alternative" onclick={() => startEdit(gIdx)}>
+                      <Button size="xs" color="alternative" onclick={() => startEdit(globalIdx(row))}>
                         <EditOutline class="mr-1 h-3 w-3" /> Bearbeiten
                       </Button>
                       <!-- Löschen -->
-                      <Button size="xs" color="red" onclick={() => deleteExistingRow(gIdx)}>
+                      <Button size="xs" color="red" onclick={() => deleteExistingRow(globalIdx(row))}>
                         <TrashBinOutline class="h-3 w-3" />
                       </Button>
                     {/if}
@@ -1093,7 +1100,7 @@
         <GradientButton color="cyanToBlue" size="sm" onclick={saveAll} disabled={savingIdx !== null}>
           <FolderPlusOutline class="mr-1 h-4 w-4" /> Alle offenen speichern
         </GradientButton>
-        {#if rows.some(r => !r.isNew && !r.editing && gcalDiff(r))}
+        {#if $predigerList && rows.some(r => !r.isNew && !r.editing && gcalDiff(r, $predigerList))}
           <Button color="yellow" size="sm" onclick={syncAllToGcal}>
             <ArrowsRepeatOutline class="mr-1 h-4 w-4" /> Alle Abweichungen bereinigen
           </Button>

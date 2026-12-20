@@ -7,7 +7,7 @@
 
   
 
-  let result: string = '';
+  let result: string = $state('');
   onMount(async () => {
     const app = initAppCheck();
     const auth = getAuth(app);

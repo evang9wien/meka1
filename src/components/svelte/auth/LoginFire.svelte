@@ -9,16 +9,20 @@
   
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, type Auth } from 'firebase/auth';
 
-  export let auth: Auth | null = null;
-  export let loginReload: boolean = true;
+  interface Props {
+    auth?: Auth | null;
+    loginReload?: boolean;
+  }
+  const { loginReload = true }: Props = $props();
 
-  let name = '';
-  let password = '';
+  let auth: Auth | null = $state(null);
+  let name = $state('');
+  let password = $state('');
 
-  let loginSucess = false;
-  let loginError = false;
+  let loginSucess = $state(false);
+  let loginError = $state(false);
 
-  let passwordResetMsg = '';
+  let passwordResetMsg = $state('');
   const resetPassword = () => {
     if (!name) {
       passwordResetMsg = 'Bitte eine Email Adresse angeben.';

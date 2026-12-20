@@ -42,17 +42,17 @@
     [key: string]: unknown;
   }
 
-  let files: FileList | undefined;
-  let termine: Termin[] | undefined;
-  let selectedTermin: string | undefined;
+  let files: FileList | undefined = $state();
+  let termine: Termin[] | undefined = $state();
+  let selectedTermin: string | undefined = $state();
   let predigten: unknown;
-  let open = false;
-  $: predigtEdit = $userRoles.includes('predigtedit');
+  let open = $state(false);
+  const predigtEdit = $derived($userRoles.includes('predigtedit'));
 
-  let storage: ReturnType<typeof getStorage>;
+  let storage: ReturnType<typeof getStorage> = $state()!;
 
-  let predigtMp3: File | undefined;
-  let popupSpinnerUploadModal = false;
+  let predigtMp3: File | undefined = $state();
+  let popupSpinnerUploadModal = $state(false);
 
   onMount(() => {
     console.log('FireBase');
@@ -150,7 +150,7 @@
       {#if termine}
         {#if predigtEdit}
           <div class="p-4">
-          <form id="predigtform" on:submit|preventDefault={submitForm}>
+          <form id="predigtform" onsubmit={(e) => { e.preventDefault(); submitForm(); }}>
             <Card class="p-4">
               Administrator-Modus:
               {#if open}

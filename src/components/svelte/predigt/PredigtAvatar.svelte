@@ -3,9 +3,12 @@
   import { predigerList, type PredigerEntry } from '../stores/predigerStore.ts';
   import { resolveLocalAvatarSrc } from './PredigtConstants.ts';
 
-  export let prediger: string = '';
-  export let clazz: string = '';
-  export let title: string = '';
+  interface Props {
+    prediger?: string;
+    clazz?: string;
+    title?: string;
+  }
+  let { prediger = '', clazz = '', title = '' }: Props = $props();
 
   const musikSrc       = resolveLocalAvatarSrc('musik.png')       ?? '';
   const mekaclassicSrc = resolveLocalAvatarSrc('meka-classic.png') ?? '';
@@ -46,11 +49,11 @@
     return '';
   }
 
-  $: avatarSrc = getAvatar($predigerList, prediger, title);
-  $: longName  = getLongName($predigerList, prediger);
+  let avatarSrc = $derived(getAvatar($predigerList, prediger, title));
+  let longName  = $derived(getLongName($predigerList, prediger));
   // Local assets (kreuz, musik, meka-classic) need a plain <img> — flowbite Avatar
   // shows a grey placeholder instead of rendering them correctly in the circle.
-  $: isLocalAsset = avatarSrc === kreuzSrc || avatarSrc === musikSrc || avatarSrc === mekaclassicSrc;
+  let isLocalAsset = $derived(avatarSrc === kreuzSrc || avatarSrc === musikSrc || avatarSrc === mekaclassicSrc);
 </script>
 
 {#if isLocalAsset}

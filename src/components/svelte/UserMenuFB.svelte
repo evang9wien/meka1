@@ -5,10 +5,10 @@
   import { initAppCheck } from './firebase/firebase.ts';
   import LoginFire from './auth/LoginFire.svelte';
 
-  let open = false;
-  let openUpward = false;
-  let buttonEl: HTMLButtonElement;
-  let popupEl: HTMLDivElement;
+  let open = $state(false);
+  let openUpward = $state(false);
+  let buttonEl: HTMLButtonElement = $state()!;
+  let popupEl: HTMLDivElement = $state()!;
 
   onMount(() => {
     initAuth();
@@ -55,9 +55,9 @@
   };
   const roleLabel = (id: string): string => ROLE_LABELS[id] ?? id;
 
-  $: displayName = $userProfile
+  const displayName = $derived($userProfile
     ? ([($userProfile.VName ?? ''), ($userProfile.FName ?? '')].filter(Boolean).join(' ') || $userProfile.email || $currentUser?.email || '')
-    : ($currentUser?.email ?? '');
+    : ($currentUser?.email ?? ''));
 
   const gravatarUrl = (email: string | null | undefined): string | null => {
     if (!email) return null;
@@ -113,9 +113,9 @@
     return binl2hex(binlMD5(str2binl(s), s.length * 8));
   }
 
-  $: avatarUrl = $currentUser?.photoURL ?? gravatarUrl($currentUser?.email ?? null);
-  let avatarError = false;
-  $: if ($currentUser) avatarError = false; // reset on user change
+  const avatarUrl = $derived($currentUser?.photoURL ?? gravatarUrl($currentUser?.email ?? null));
+  let avatarError = $state(false);
+  $effect(() => { if ($currentUser) avatarError = false; }); // reset on user change
 </script>
 
 <!-- Icon ist immer sichtbar sobald Auth-Status bekannt ist (auch wenn nicht eingeloggt) -->

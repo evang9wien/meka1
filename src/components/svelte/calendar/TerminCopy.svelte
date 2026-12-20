@@ -36,24 +36,24 @@
   dayjs.extend(utc);
   dayjs.extend(timezone);
 
-  let popupSpinnerModal = false;
-  let dataLoaded = false;
+  let popupSpinnerModal = $state(false);
+  let dataLoaded = $state(false);
 
-  let fromDate: string = new Date().toISOString().split('T')[0];
-  let toDate: string = new Date(Date.now() + 32 * 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  let fromDate: string = $state(new Date().toISOString().split('T')[0]);
+  let toDate: string = $state(new Date(Date.now() + 32 * 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
   const calendarId = '095lkf9ujgaa4u1qmi4e2vf00k@group.calendar.google.com';
   const apiKey = import.meta.env.PUBLIC_GOOGLE_API_KEY;
 
   let dbRealtime: any;
   let dbFireStore: any;
 
-  let googleEvents: any[] = [];
-  let firebaseEvents: any[] = [];
+  let googleEvents: any[] = $state([]);
+  let firebaseEvents: any[] = $state([]);
 
   // Hilfsstruktur für kombinierte Darstellung
-  let combinedEvents: any[] = [];
+  let combinedEvents: any[] = $state([]);
 
-  let terminAdminRole = false;
+  let terminAdminRole = $state(false);
   let members;
 
   // ---------------------------------------------------------------------------
@@ -65,11 +65,11 @@
     vorname: string;
     varianten: string;   // komma-getrennt im Formular
     avatarUrl: string;
-  } = { kuerzel: '', langname: '', vorname: '', varianten: '', avatarUrl: '' };
-  let predigerEditKuerzel: string | null = null; // null = neuer Eintrag, string = Edit
-  let predigerFormOpen = false;
-  let predigerSaving = false;
-  let predigerFormEl: HTMLElement | null = null; // Referenz zum Scrollen
+  } = $state({ kuerzel: '', langname: '', vorname: '', varianten: '', avatarUrl: '' });
+  let predigerEditKuerzel: string | null = $state(null); // null = neuer Eintrag, string = Edit
+  let predigerFormOpen = $state(false);
+  let predigerSaving = $state(false);
+  let predigerFormEl: HTMLElement | null = $state(null); // Referenz zum Scrollen
 
   function openNewPrediger() {
     predigerEditKuerzel = null;
@@ -373,10 +373,12 @@
   });
 
   // Reaktiv: sobald User eingeloggt → Daten laden (einmalig)
-  $: if ($currentUser && !dataLoaded) {
-    dataLoaded = true;
-    loadData($currentUser);
-  }
+  $effect(() => {
+    if ($currentUser && !dataLoaded) {
+      dataLoaded = true;
+      loadData($currentUser);
+    }
+  });
 
   const loadData = async (user: any) => {
     const app = initAppCheck();

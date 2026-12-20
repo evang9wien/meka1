@@ -3,8 +3,11 @@ import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import { initializeFirestore, type Firestore } from 'firebase/firestore';
 
-const myDevMode = import.meta.env.PUBLIC_MY_DEV_MODE;
-console.log('DevMode:', myDevMode);
+const isDev =
+  import.meta.env.DEV ||
+  import.meta.env.PUBLIC_MY_DEV_MODE === 'true' ||
+  import.meta.env.PUBLIC_MY_DEV_MODE === true;
+console.log('DevMode:', isDev);
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCCScuVEd_E1vQRPMkCuALcccPbly0JhPc',
@@ -50,10 +53,12 @@ export function initAppCheck(): FirebaseApp {
   }
   appCheckInitialized = true;
 
-  if (myDevMode) {
+  if (isDev) {
+    const customDebugToken = import.meta.env.PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN;
     // Debug-Token muss VOR initializeAppCheck gesetzt werden
-    (self as unknown as Record<string, unknown>).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-    console.log('AppCheck im Debug-Modus');
+    (self as unknown as Record<string, unknown>).FIREBASE_APPCHECK_DEBUG_TOKEN =
+      customDebugToken || true;
+    console.log('AppCheck im Debug-Modus (isDev=true)', customDebugToken ? 'mit fixem Debug-Token' : 'mit automatischem Debug-Token');
   }
 
   initializeAppCheck(firebaseApp, {
