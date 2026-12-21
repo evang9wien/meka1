@@ -96,7 +96,7 @@
           value: t.Termin,
           Beamer: t.Beamer || '',
         }));
-        console.log('Termine: ', termine);
+        console.log('Termine: ', $state.snapshot(termine));
         popupSpinnerModal = false;
       }
     });
@@ -134,7 +134,7 @@
         value: a.ShortName as string,
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
-    console.log('Mitarbeiter (aus accounts): ', members);
+    console.log('Mitarbeiter (aus accounts): ', $state.snapshot(members));
   };
 
   let formatDate = (date: string) => {
@@ -142,7 +142,7 @@
     return dayjs(date).format('dd. D.M. H:mm ');
   };
 
-  let combo: Record<string, string[]> = {};
+  let combo: Record<string, string[]> = $state({});
 
   const resetSelection = () => {
     combo.Tasten = [];
