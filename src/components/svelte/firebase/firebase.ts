@@ -3,10 +3,13 @@ import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import { initializeFirestore, type Firestore } from 'firebase/firestore';
 
+// Nicht import.meta.env.DEV verwenden: Das wird beim Build zur Konstante und ist
+// true, sobald NODE_ENV != "production" ist (z.B. beim Firebase-Deploy-Build).
+// Stattdessen zur Laufzeit prüfen, ob die Seite lokal läuft.
 const isDev =
-  import.meta.env.DEV ||
-  import.meta.env.PUBLIC_MY_DEV_MODE === 'true' ||
-  import.meta.env.PUBLIC_MY_DEV_MODE === true;
+  (typeof window !== 'undefined' &&
+    ['localhost', '127.0.0.1'].includes(window.location.hostname)) ||
+  import.meta.env.PUBLIC_MY_DEV_MODE === 'true';
 console.log('DevMode:', isDev);
 
 const firebaseConfig = {
