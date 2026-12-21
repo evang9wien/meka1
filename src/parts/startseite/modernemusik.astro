@@ -1,0 +1,25 @@
+---
+import Content from '~/components/widgets/Content.astro';
+---
+
+<!-- Moderne Musik -->
+<Content
+  id="modernemusik"
+  tagline="Gottesdienst"
+  isFade
+  classes={{ container: 'max-w-4xl' }}
+  image={{
+    src: 'https://res.cloudinary.com/dqjdjviob/image/upload/w_768,h_768,f_auto,c_lfill/v1780740343/Homepage/Gottesdienst/IMG_0769_byzqqz.heic',
+    alt: 'Gottesdienst mit moderner Livemusik unserer Band in der Messiaskapelle',
+  }}
+>
+  <Fragment slot="title">Kirche erleben. Mit moderner Musik und lebendiger Gemeinschaft.</Fragment>
+  <Fragment slot="content">
+    Jeden Sonntag um 10 Uhr feiern wir in der Messiaskapelle Gottesdienst - mit moderner Worship-Livemusik unserer Band,
+    lebensnahen Predigten und einer offenen, herzlichen Atmosphäre.
+    <br /><br />
+    <span class="font-semibold">
+      Egal, ob du regelmäßig in die Kirche gehst oder einfach neugierig bist: Bei uns bist du willkommen!
+    </span>
+  </Fragment>
+</Content>
