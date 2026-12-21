@@ -406,6 +406,14 @@
     return { abendmahl, kommentar };
   }
 
+  // Entfernt bei GAST-Zeilen den Gastnamen aus einem Kommentartext
+  function stripGastNameFromText(row: TerminRow, s: string): string {
+    return row.lektor === 'GAST' && row.gastName
+      ? s.replace(new RegExp(row.gastName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*,?\\s*', 'gi'), '')
+          .replace(/^[\s,]+|[\s,]+$/g, '').trim()
+      : s.trim();
+  }
+
   // Vergleicht Firebase-Zeile mit Google-Calendar-Event.
   // Gibt Abweichungen als lesbaren String zurück, oder '' wenn alles gleich.
   function gcalDiff(row: TerminRow, list: PredigerEntry[] | null = $predigerList): string {
@@ -424,12 +432,8 @@
     }
     // Normalize both sides: for GAST rows, strip gastName from both fbKommentar and gcalKommentar
     // so old Firebase data with duplicated name doesn't cause a permanent false diff.
-    const stripGastName = (s: string) => row.lektor === 'GAST' && row.gastName
-      ? s.replace(new RegExp(row.gastName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*,?\\s*', 'gi'), '')
-          .replace(/^[\s,]+|[\s,]+$/g, '').trim()
-      : s.trim();
-    const fbKommentar = stripGastName(row.kommentar);
-    const gcalKommentarNorm = stripGastName(gcalKommentar);
+    const fbKommentar = stripGastNameFromText(row, row.kommentar);
+    const gcalKommentarNorm = stripGastNameFromText(row, gcalKommentar);
     if (fbKommentar !== gcalKommentarNorm) {
       diffs.push(`Kommentar: Firebase="${fbKommentar || '–'}", GCal="${gcalKommentarNorm || '–'}"`);
     }
@@ -665,27 +669,40 @@
     rows = rows.filter((_, i) => i !== gIdx);
   }
 
-  // Überschreibt Google Calendar mit den Firebase-Daten (Firebase = Quelle der Wahrheit)
-  async function syncRowToGcal(gIdx: number) {
-    if (!googleSignedIn) { pendingAction = () => syncRowToGcal(gIdx); googleConnectModalOpen = true; return; }
+  // Überschreibt Firebase mit den Google-Calendar-Daten (Google Calendar = Quelle der Wahrheit).
+  // Es wird NIE in Google Calendar geschrieben.
+  async function syncRowFromGcal(gIdx: number) {
     const row = rows[gIdx];
-    rows[gIdx] = { ...rows[gIdx], error: '' };
+    const gcalEvent = gcalEvents.get(row.originalTimestamp);
+    if (!gcalEvent) return;
+    rows[gIdx] = { ...row, error: '' };
     rows = [...rows];
-    const ok = await updateGoogleCalendarEvent(row);
-    if (!ok) {
-      rows[gIdx] = { ...rows[gIdx], error: 'Bereinigung fehlgeschlagen — Google Calendar Fehler.' };
-      rows = [...rows];
+    try {
+      const { abendmahl, kommentar } = parseGcalDescription(gcalEvent.description ?? '', $predigerList);
+      const updated: TerminRow = {
+        ...row,
+        abendmahl,
+        kommentar: stripGastNameFromText(row, kommentar),
+      };
+      await set(dbref(dbRealtime, `combo/termine/${row.originalTimestamp}`), buildFirebasePayload(updated));
+      // Firebase-Listener (onValue) aktualisiert rows automatisch
+    } catch (e: any) {
+      const idx = rows.findIndex((r) => r.originalTimestamp === row.originalTimestamp);
+      if (idx >= 0) {
+        rows[idx] = { ...rows[idx], error: `Bereinigung fehlgeschlagen: ${e?.message ?? e}` };
+        rows = [...rows];
+      }
     }
-    // gcalEvents wurde in updateGoogleCalendarEvent bereits aktualisiert
   }
 
-  // Bereinigt alle Zeilen mit Abweichung in einem Durchgang
-  async function syncAllToGcal() {
-    if (!googleSignedIn) { pendingAction = syncAllToGcal; googleConnectModalOpen = true; return; }
-    for (let i = 0; i < rows.length; i++) {
-      if (!rows[i].isNew && !rows[i].editing && gcalDiff(rows[i], $predigerList)) {
-        await syncRowToGcal(i);
-      }
+  // Bereinigt alle Zeilen mit Abweichung in einem Durchgang (Google Calendar → Firebase)
+  async function syncAllFromGcal() {
+    const timestamps = rows
+      .filter((r) => !r.isNew && !r.editing && gcalDiff(r, $predigerList))
+      .map((r) => r.originalTimestamp);
+    for (const ts of timestamps) {
+      const idx = rows.findIndex((r) => r.originalTimestamp === ts);
+      if (idx >= 0) await syncRowFromGcal(idx);
     }
   }
 
@@ -1059,7 +1076,7 @@
                           <strong>GCal weicht ab:</strong><br/>
                           {gcalDiff(row, $predigerList)}
                         </Alert>
-                        <Button size="xs" color="yellow" onclick={() => syncRowToGcal(globalIdx(row))}>
+                        <Button size="xs" color="yellow" onclick={() => syncRowFromGcal(globalIdx(row))}>
                           <ArrowsRepeatOutline class="mr-1 h-3 w-3" /> Bereinigen
                         </Button>
                       {/if}
@@ -1101,7 +1118,7 @@
           <FolderPlusOutline class="mr-1 h-4 w-4" /> Alle offenen speichern
         </GradientButton>
         {#if $predigerList && rows.some(r => !r.isNew && !r.editing && gcalDiff(r, $predigerList))}
-          <Button color="yellow" size="sm" onclick={syncAllToGcal}>
+          <Button color="yellow" size="sm" onclick={syncAllFromGcal}>
             <ArrowsRepeatOutline class="mr-1 h-4 w-4" /> Alle Abweichungen bereinigen
           </Button>
         {/if}
