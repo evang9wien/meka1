@@ -40,10 +40,19 @@ directives, runes, or configuration options:
   routing, `getStaticPaths`/`paginate`, content collections (`astro:content`,
   `astro/zod`), client directives (`client:load`, `client:only`, etc.), image
   handling (`astro:assets`), configuration reference.
-- **`svelte-docs` MCP** → tools `list_sections` then `get_documentation`. Use for
-  Svelte 5 runes, template syntax, lifecycle, stores, and SvelteKit-specific docs.
-  Always call `list_sections` first to find the right section name/path, then
-  fetch it with `get_documentation`.
+- **`svelte` MCP** (official, `https://mcp.svelte.dev/mcp`) → tools
+  `list-sections` then `get-documentation`. Use for Svelte 5 runes, template
+  syntax, lifecycle, stores, and SvelteKit-specific docs. Always call
+  `list-sections` first to find the right section name/path, then fetch it with
+  `get-documentation`. After writing or editing Svelte code, run it through
+  `svelte-autofixer` and repeat until no issues remain.
+  (In Claude Code the tools appear as `mcp__svelte__list-sections` etc.; in
+  older Bob setups the server was called `svelte-docs` with underscore names
+  `list_sections` / `get_documentation`.)
+
+Both servers are declared in the project's `.mcp.json`. If they are not
+available in the current session, say so and fall back to the official docs
+(https://docs.astro.build, https://svelte.dev/docs) instead of guessing.
 
 For anything touching both frameworks (e.g. embedding a Svelte component in an
 Astro page), check `astro-docs` for the `client:*` directive semantics.
@@ -71,8 +80,8 @@ npx astro check
 
 ### After editing any `.svelte` file
 
-Run `svelte-check`, the Svelte-native equivalent of `astro check`, via `npx`
-(no local dependency is installed, so `npx` will fetch it on demand):
+Run `svelte-check` (installed as a devDependency), the Svelte-native equivalent
+of `astro check`:
 
 ```bash
 npx svelte-check --tsconfig ./tsconfig.json
